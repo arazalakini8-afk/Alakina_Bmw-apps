@@ -3,12 +3,11 @@
 var fs = require('fs');
 var path = require('path');
 
-var BRAND_INFO = {
-  title: 'Alakina BMW',
-  location: 'Duhok - Service, Diagnostics & Coding',
-  whatsappPrimary: '07506258000',
-  whatsappSecondary: '07504208888',
-  handle: 'alakina_bmw',
+var ALAKINA_CONFIG = {
+  brandName: 'Alakina BMW',
+  tagline: 'Alakina BMW Duhok - Service, Diagnostics & Coding',
+  whatsapp: ['07506258000', '07504208888'],
+  socialHandle: 'alakina_bmw',
   assets: {
     logo: 'alakina.png',
     instagram: 'insta.png',
@@ -16,28 +15,55 @@ var BRAND_INFO = {
   }
 };
 
-function resolveAssetPath(fileName) {
-  var candidate = path.join(__dirname, fileName);
-  if (fs.existsSync(candidate)) {
-    return candidate;
+function resolveAsset(fileName) {
+  var fullPath = path.join(__dirname, fileName);
+  if (fs.existsSync(fullPath)) {
+    return fullPath;
   }
   return fileName;
 }
 
-function getScreenPayload() {
+function getAppViewModel() {
   return {
-    title: BRAND_INFO.title,
-    subtitle: BRAND_INFO.location,
-    whatsapp: [BRAND_INFO.whatsappPrimary, BRAND_INFO.whatsappSecondary],
-    socialHandle: BRAND_INFO.handle,
-    logoPath: resolveAssetPath(BRAND_INFO.assets.logo),
-    instagramQrPath: resolveAssetPath(BRAND_INFO.assets.instagram),
-    tiktokQrPath: resolveAssetPath(BRAND_INFO.assets.tiktok)
+    title: ALAKINA_CONFIG.brandName,
+    subtitle: ALAKINA_CONFIG.tagline,
+    whatsappNumbers: ALAKINA_CONFIG.whatsapp,
+    handle: ALAKINA_CONFIG.socialHandle,
+    logoAsset: resolveAsset(ALAKINA_CONFIG.assets.logo),
+    instaAsset: resolveAsset(ALAKINA_CONFIG.assets.instagram),
+    tiktokAsset: resolveAsset(ALAKINA_CONFIG.assets.tiktok)
   };
 }
 
-module.exports = {
-  BRAND_INFO: BRAND_INFO,
-  resolveAssetPath: resolveAssetPath,
-  getScreenPayload: getScreenPayload
-};
+function createApp(host) {
+  var state = {
+    view: getAppViewModel(),
+    active: false
+  };
+
+  function start() {
+    state.active = true;
+    state.view = getAppViewModel();
+    if (host && typeof host.onReady === 'function') {
+      host.onReady(state.view);
+    }
+    return state.view;
+  }
+
+  function stop() {
+    state.active = false;
+  }
+
+  return {
+    start: start,
+    stop: stop,
+    getState: function () {
+      return state;
+    }
+  };
+}
+
+module.exports = createApp;
+module.exports.createApp = createApp;
+module.exports.getAppViewModel = getAppViewModel;
+module.exports.ALAKINA_CONFIG = ALAKINA_CONFIG;
